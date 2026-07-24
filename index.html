@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>出行信用卡智能匹配工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        body {
+            background-color: #f5f7fa;
+            color: #222;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: #fff;
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+        .header {
+            background: #e02020;
+            color: #fff;
+            text-align: center;
+            padding: 20px 12px;
+        }
+        .header h1 {
+            font-size: 20px;
+            margin-bottom: 6px;
+        }
+        .header p {
+            opacity: 0.85;
+            font-size: 13px;
+        }
+        .step-bar {
+            display: flex;
+            justify-content: space-around;
+            padding: 16px 8px;
+            border-bottom: 1px solid #eee;
+        }
+        .step-dot {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            background: #e5e7eb;
+            color: #666;
+        }
+        .step-active {
+            background: #e02020;
+            color: #fff;
+        }
+        .step-done {
+            background: #22c55e;
+            color: #fff;
+        }
+        .main {
+            padding: 16px;
+        }
+        .block-title {
+            font-size: 17px;
+            font-weight: bold;
+            margin-bottom: 18px;
+        }
+        .btn-option {
+            width: 100%;
+            border: 1px solid #e02020;
+            border-radius: 10px;
+            padding: 14px 12px;
+            text-align: left;
+            background: #fff;
+            margin-bottom: 12px;
+            font-size: 15px;
+            transition: 0.2s;
+        }
+        .btn-option:hover {
+            background: #e02020;
+            color: #fff;
+        }
+        .check-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        .submit-btn {
+            width: 100%;
+            background: #e02020;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            margin-top: 12px;
+        }
+        .result-top {
+            background: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .card-box {
+            box-shadow: 0 3px 15px rgba(224,32,32,0.08);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .card-box h4 {
+            font-weight: bold;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #eee;
+            margin-bottom: 12px;
+        }
+        .benefit-list {
+            padding-left: 20px;
+        }
+        .benefit-list li {
+            margin-bottom: 6px;
+            font-size: 14px;
+            color: #444;
+        }
+        .tip-blue {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            color: #1d4ed8;
+        }
+        .guide-box {
+            background: rgba(224,32,32,0.08);
+            text-align: center;
+            padding: 20px 12px;
+            border-radius: 10px;
+            margin-top: 24px;
+        }
+        .reset-btn {
+            border: 1px solid #e02020;
+            color: #e02020;
+            background: #fff;
+            padding: 10px 20px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        .hide {
+            display: none !important;
+        }
+        .fade {
+            animation: fadeIn 0.4s ease;
+        }
+        @keyframes fadeIn {
+            from {opacity:0;transform: translateY(8px);}
+            to {opacity:1;transform: translateY(0);}
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>出行信用卡智能匹配工具</h1>
+        <p>回答3个问题，自动匹配最适合你的卡</p>
+    </div>
+
+    <div class="step-bar">
+        <div id="s1" class="step-dot step-active">1</div>
+        <div id="s2" class="step-dot">2</div>
+        <div id="s3" class="step-dot">3</div>
+        <div id="s4" class="step-dot">4</div>
+    </div>
+
+    <div class="main">
+        <!-- 步骤1：年飞行次数 -->
+        <div id="page1" class="fade">
+            <h2 class="block-title">问题1：每年坐飞机出行多少次？</h2>
+            <button class="btn-option" onclick="next(1,'<3')">一年飞行少于3次</button>
+            <button class="btn-option" onclick="next(1,'3-8')">一年飞行3~8次</button>
+            <button class="btn-option" onclick="next(1,'>8')">一年飞行8次以上（高频出差）</button>
+        </div>
+
+        <!-- 步骤2：是否带家人 -->
+        <div id="page2" class="hide fade">
+            <h2 class="block-title">问题2：出行是否经常带家人/小孩？</h2>
+            <button class="btn-option" onclick="next(2,'yes')">经常带家人、孩子出行</button>
+            <button class="btn-option" onclick="next(2,'no')">基本独自出行</button>
+        </div>
+
+        <!-- 步骤3：现有权益+新增里程需求选项 -->
+        <div id="page3" class="hide fade">
+            <h2 class="block-title">问题3：现有出行权益 & 需求（可多选）</h2>
+            <label class="check-item">
+                <input type="checkbox" value="guangfa" class="ck"> 广发国内某航司白金（高铁贵宾室不限次）
+            </label>
+            <label class="check-item">
+                <input type="checkbox" value="feizhu" class="ck"> 飞猪F5会员
+            </label>
+            <label class="check-item">
+                <input type="checkbox" value="mobile" class="ck"> 移动全球通
+            </label>
+            <label class="check-item">
+                <input type="checkbox" value="alipay" class="ck"> 支付宝高铁贵宾权益
+            </label>
+            <label class="check-item">
+                <input type="checkbox" value="hotel" class="ck"> 常年入住某国际连锁酒店
+            </label>
+            <label class="check-item">
+                <input type="checkbox" value="flightmile" class="ck"> 主要需求：攒南航航空里程
+            </label>
+            <label class="check-item">
+                <input type="checkbox" value="none" class="ck"> 以上全部没有，无出行权益
+            </label>
+            <button class="submit-btn" onclick="calcResult()">一键匹配专属卡片</button>
+        </div>
+
+        <!-- 匹配结果页 -->
+        <div id="page4" class="hide fade">
+            <div class="result-top">
+                <p style="color:#16a34a;font-weight:bold;">✅ 匹配完成，为你推荐：</p>
+                <h3 id="cardName" style="font-size:20px;color:#e02020;margin-top:8px;"></h3>
+            </div>
+
+            <div class="card-box">
+                <h4>基础卡片信息</h4>
+                <p style="margin:8px 0;"><span style="color:#666;">年费：</span><span id="fee"></span></p>
+                <p style="margin:8px 0;"><span style="color:#666;">贵宾厅：</span><span id="lounge"></span></p>
+                <p style="margin:8px 0;"><span style="color:#666;">接送机：</span><span id="transfer"></span></p>
+                <p style="margin:8px 0;"><span style="color:#666;">延误险：</span><span id="delay"></span></p>
+            </div>
+
+            <div class="card-box">
+                <h4>核心专属权益</h4>
+                <ul id="benefitList" class="benefit-list"></ul>
+            </div>
+
+            <div class="card-box">
+                <h4>适配说明</h4>
+                <p style="margin-bottom:10px;"><b>适合人群：</b><span id="fitText"></span></p>
+                <p style="color:#f97316;font-size:14px;">💡 小贴士：<span id="tipText"></span></p>
+            </div>
+
+            <div id="hasOwnTip" class="tip-blue hide">
+                温馨提示：你已有出行权益，建议优先使用现有权益，再考虑补充办卡，不用盲目多办卡。
+            </div>
+
+            <div class="guide-box">
+                <p style="font-weight:bold;font-size:16px;">觉得这张出行卡适合自己？</p>
+                <p style="font-size:14px;color:#555;margin:8px 0;">私信我获取官方正规申请链接，全程线上办理</p>
+                <button class="reset-btn" onclick="resetAll()">重新匹配其他卡片</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let user = {fly:'',family:'',owns:[]};
+// 完整卡库
+const cardData = {
+    safari:{
+        name:"Safari白金卡（精英级）",
+        fee:"480元刚性年费",
+        lounge:"运通网络贵宾厅可用",
+        transfer:"无接送机权益",
+        delay:"延误2小时最高赔付1000元",
+        benefit:["36+1生活9点权益","儿童涂氟+免费证件照","出行保险","专属客服通道"],
+        fit:"飞行次数少、经常带全家/孩子出行，想要低年费入门贵宾厅",
+        tip:"家庭出行首选，年费最低带亲子权益，一年飞几次性价比拉满"
+    },
+    b980:{
+        name:"标准白金卡（精逸级）",
+        fee:"980元刚性银联白金",
+        lounge:"8点贵宾厅（机场6+高铁4）",
+        transfer:"无接送机",
+        delay:"高额航班延误保障",
+        benefit:["36+1共18点生活权益","银联通用贵宾厅点数","全套商旅保险"],
+        fit:"年飞行8次以上、单人长期国内出差，高频使用休息室",
+        tip:"点数充足，纯出差单人用户性价比首选"
+    },
+    b2000:{
+        name:"标准白金卡（尊贵级）",
+        fee:"2000元刚性年费",
+        lounge:"8点基础休息室+高端贵宾厅",
+        transfer:"可包含商务接送机",
+        delay:"延误险+行李丢失双重保障",
+        benefit:["5次专家挂号服务","全套高端商旅权益","道路救援、酒店礼遇"],
+        fit:"高频商务出差，需要接送机、就医挂号全套高端服务",
+        tip:"权益最全，预算充足追求一站式便利选这张"
+    },
+    goldnan:{
+        name:"南航联名金卡",
+        fee:"200元，刷卡达标可减免年费",
+        lounge:"无贵宾厅权益",
+        transfer:"无接送机",
+        delay:"基础航班延误险",
+        benefit:["消费加速累积南航里程","里程兑换机票专属活动","航空意外险"],
+        fit:"常年乘坐南航，核心需求是攒里程换机票，不需要休息室",
+        tip:"年费可免，纯里程刚需用户最优选择"
+    },
+    punan:{
+        name:"南航联名普卡",
+        fee:"100元，刷卡达标可减免年费",
+        lounge:"无贵宾厅",
+        transfer:"无接送机",
+        delay:"简易基础延误保障",
+        benefit:["小额消费累积南航里程","入门航空意外险"],
+        fit:"偶尔坐飞机，低成本攒里程，无任何高端出行需求",
+        tip:"入门航空卡，权益基础，预算极低用户过渡使用"
+    },
+    hotelcard:{
+        name:"中信某国际连锁酒店联名白金卡",
+        fee:"刚性年费",
+        lounge:"4点龙腾贵宾厅（机场高铁通用）",
+        transfer:"无接送机",
+        delay:"标准航班延误保障",
+        benefit:["赠送酒店会员会籍","积分兑换免费客房","房型升级礼遇"],
+        fit:"每年大量入住连锁酒店，想用积分免费换房",
+        tip:"飞行很少不建议办理，酒店重度刚需专属卡片"
+    }
+};
+
+// 切换步骤
+function next(step,val){
+    document.querySelectorAll('div[id^="page"]').forEach(p=>p.classList.add('hide'));
+    if(step===1){
+        user.fly = val;
+        document.getElementById('page2').classList.remove('hide');
+        document.getElementById('s1').className = "step-dot step-done";
+        document.getElementById('s2').className = "step-dot step-active";
+    }
+    if(step===2){
+        user.family = val;
+        document.getElementById('page3').classList.remove('hide');
+        document.getElementById('s2').className = "step-dot step-done";
+        document.getElementById('s3').className = "step-dot step-active";
+    }
+}
+
+// 匹配逻辑（新增南航里程优先分支）
+function calcResult(){
+    const ckList = document.querySelectorAll('.ck:checked');
+    user.owns = Array.from(ckList).map(item=>item.value);
+    const hasOther = user.owns.length>0 && !user.owns.includes('none');
+    let targetCard;
+    const flyNum = user.fly;
+    const hasMile = user.owns.includes('flightmile');
+    const hasHotel = user.owns.includes('hotel');
+
+    // 优先级1：用户明确要攒南航里程，优先匹配航空卡
+    if(hasMile){
+        if(flyNum === '<3') targetCard = 'punan';
+        else targetCard = 'goldnan';
+    }else if(hasHotel && flyNum !== '>8'){
+        // 常年住酒店且飞行不多，酒店联名卡
+        targetCard = 'hotelcard';
+    }else if(flyNum === '<3'){
+        targetCard = 'safari';
+    }else if(flyNum === '3-8'){
+        targetCard = 'safari';
+    }else if(flyNum === '>8'){
+        if(user.family === 'yes') targetCard = 'b2000';
+        else targetCard = 'b980';
+    }
+
+    // 渲染卡片信息
+    const info = cardData[targetCard];
+    document.getElementById('cardName').innerText = info.name;
+    document.getElementById('fee').innerText = info.fee;
+    document.getElementById('lounge').innerText = info.lounge;
+    document.getElementById('transfer').innerText = info.transfer;
+    document.getElementById('delay').innerText = info.delay;
+    document.getElementById('fitText').innerText = info.fit;
+    document.getElementById('tipText').innerText = info.tip;
+
+    const ul = document.getElementById('benefitList');
+    ul.innerHTML = '';
+    info.benefit.forEach(b=>{
+        const li = document.createElement('li');
+        li.innerText = b;
+        ul.appendChild(li);
+    });
+
+    // 已有权益提示
+    if(hasOther) document.getElementById('hasOwnTip').classList.remove('hide');
+    else document.getElementById('hasOwnTip').classList.add('hide');
+
+    // 切换到结果页
+    document.querySelectorAll('div[id^="page"]').forEach(p=>p.classList.add('hide'));
+    document.getElementById('page4').classList.remove('hide');
+    document.getElementById('s3').className = "step-dot step-done";
+    document.getElementById('s4').className = "step-dot step-active";
+}
+
+// 重置全部
+function resetAll(){
+    user = {fly:'',family:'',owns:[]};
+    document.querySelectorAll('.ck').forEach(c=>c.checked=false);
+    document.querySelectorAll('div[id^="page"]').forEach(p=>p.classList.add('hide'));
+    document.getElementById('page1').classList.remove('hide');
+    document.getElementById('s1').className = "step-dot step-active";
+    document.getElementById('s2').className = "step-dot";
+    document.getElementById('s3').className = "step-dot";
+    document.getElementById('s4').className = "step-dot";
+}
+</script>
+</body>
+</html>
